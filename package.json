@@ -1,0 +1,15 @@
+{
+  "name": "yiku",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "忆库 —— 个人小说库房",
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node build.mjs --base= && npx --yes serve _site"
+  },
+  "dependencies": {
+    "gray-matter": "4.0.3",
+    "markdown-it": "15.0.0"
+  }
+}

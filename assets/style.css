@@ -1,0 +1,593 @@
+/* 忆库 —— 纸与夜
+   零外部字体请求:中文用系统衬线(宋体/思源宋体),大陆加载快、离线可读。
+   唯一强调色是朱砂,像纸上盖的一方印。 */
+
+:root {
+  --paper: #f4f1ea;
+  --paper-raised: #faf8f3;
+  --ink: #1b1917;
+  --ink-soft: #5a544c;
+  --ink-faint: #8d867a;
+  --rule: #d9d2c4;
+  --rule-soft: #e6e0d4;
+  --seal: #9c3d2e;
+  --seal-ink: #fdfbf7;
+  --grain: 0.038;
+
+  --serif: "Songti SC", "Source Han Serif SC", "Noto Serif CJK SC", "Noto Serif SC",
+    SimSun, "Times New Roman", serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+
+  --measure: 34rem;
+  --page: 46rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14151a;
+    --paper-raised: #1b1d23;
+    --ink: #d9d5cc;
+    --ink-soft: #9b968c;
+    --ink-faint: #6d6860;
+    --rule: #2c2f37;
+    --rule-soft: #23262c;
+    --seal: #c96a53;
+    --seal-ink: #14151a;
+    --grain: 0.055;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #14151a;
+  --paper-raised: #1b1d23;
+  --ink: #d9d5cc;
+  --ink-soft: #9b968c;
+  --ink-faint: #6d6860;
+  --rule: #2c2f37;
+  --rule-soft: #23262c;
+  --seal: #c96a53;
+  --seal-ink: #14151a;
+  --grain: 0.055;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.45s ease, color 0.45s ease;
+}
+
+/* 纸纹:一层极淡的噪点,让底色不像纯色块 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  pointer-events: none;
+  opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--seal);
+  color: var(--seal-ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--seal);
+  outline-offset: 3px;
+}
+
+.page {
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: clamp(2rem, 6vw, 4.5rem) clamp(1.25rem, 5vw, 2.5rem) 4rem;
+}
+
+/* ---------- 报头 ---------- */
+
+.masthead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: clamp(2.5rem, 9vw, 3.75rem);
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-indent: 0.16em;
+}
+
+/* 一方朱砂印,里面是库房里的小说数 */
+.seal {
+  margin-top: 0.35em;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.3rem;
+  background: var(--seal);
+  color: var(--seal-ink);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  border-radius: 2px;
+  transform: rotate(-3deg);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.08);
+}
+
+.tagline {
+  margin: 1.4rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.count {
+  margin-left: 0.9rem;
+  color: var(--ink-faint);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 昼夜开关 ---------- */
+
+.theme-toggle {
+  flex: none;
+  width: 2.4rem;
+  height: 2.4rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: color 0.25s ease, border-color 0.25s ease, transform 0.35s ease;
+}
+
+.theme-toggle:hover {
+  color: var(--seal);
+  border-color: var(--seal);
+  transform: rotate(15deg);
+}
+
+/* ---------- 按钮 ---------- */
+
+.actions {
+  margin: 2rem 0 2.75rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  padding: 0.6em 1.15em;
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  font-size: 0.92rem;
+  letter-spacing: 0.06em;
+  background: transparent;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.btn:hover {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: var(--seal-ink);
+}
+
+.btn-arrow {
+  font-family: var(--sans);
+  font-size: 0.8em;
+}
+
+.btn--lg {
+  padding: 0.8em 1.6em;
+  font-size: 1rem;
+}
+
+/* ---------- 标签筛选 ---------- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-bottom: 1.75rem;
+}
+
+.filter {
+  padding: 0.32em 0.85em;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--serif);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.filter:hover {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+
+.filter.is-on {
+  background: var(--seal);
+  border-color: var(--seal);
+  color: var(--seal-ink);
+}
+
+/* ---------- 小说清单 ---------- */
+
+.list {
+  border-top: 1px solid var(--rule);
+}
+
+.entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 1.25rem;
+  align-items: baseline;
+  padding: 1.5rem 0.25rem 1.5rem 0;
+  border-bottom: 1px solid var(--rule-soft);
+  animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+}
+
+.entry::before {
+  content: "";
+  position: absolute;
+  left: -1rem;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  width: 2px;
+  background: var(--seal);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 0.3s ease;
+}
+
+.entry:hover::before,
+.entry:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.entry-date {
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.entry-main {
+  display: block;
+}
+
+.entry-title {
+  display: block;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  transition: color 0.25s ease, transform 0.3s ease;
+}
+
+.entry:hover .entry-title {
+  color: var(--seal);
+  transform: translateX(4px);
+}
+
+.entry-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.45rem;
+  color: var(--ink-faint);
+  font-size: 0.8rem;
+}
+
+.entry-tag {
+  font-family: var(--sans);
+  letter-spacing: 0.04em;
+}
+
+.entry-tag::before {
+  content: "· ";
+  color: var(--rule);
+}
+
+.entry-tag:first-child::before {
+  content: "";
+}
+
+.entry-words {
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  margin-left: auto;
+}
+
+.entry[hidden] {
+  display: none;
+}
+
+.no-match {
+  padding: 3rem 0;
+  color: var(--ink-faint);
+  text-align: center;
+}
+
+/* ---------- 空库 ---------- */
+
+.empty {
+  padding: clamp(4rem, 18vh, 9rem) 0;
+  text-align: center;
+  border-top: 1px solid var(--rule);
+}
+
+.empty-line {
+  margin: 0 0 2rem;
+  color: var(--ink-faint);
+  font-size: 1.15rem;
+  letter-spacing: 0.08em;
+}
+
+.foot {
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule-soft);
+  color: var(--ink-faint);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+}
+
+/* ---------- 阅读页 ---------- */
+
+.page--read {
+  max-width: calc(var(--measure) + 6rem);
+}
+
+.readbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: clamp(2.5rem, 8vw, 4.5rem);
+}
+
+.back {
+  color: var(--ink-faint);
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  transition: color 0.25s ease;
+}
+
+.back:hover {
+  color: var(--seal);
+}
+
+.back-arrow {
+  display: inline-block;
+  margin-right: 0.5em;
+  transition: transform 0.25s ease;
+}
+
+.back:hover .back-arrow {
+  transform: translateX(-3px);
+}
+
+.novel {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+
+.novel-head {
+  margin-bottom: 3rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.novel-title {
+  margin: 0;
+  font-size: clamp(1.85rem, 6vw, 2.6rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.03em;
+}
+
+.novel-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1rem 0 0;
+  color: var(--ink-faint);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+}
+
+.novel-meta .dot {
+  color: var(--rule);
+}
+
+.meta-tag::before {
+  content: "";
+}
+
+/* 正文:宽行距、首行缩进两格、两端对齐 */
+.prose {
+  font-size: 1.0625rem;
+  line-height: 2.05;
+  letter-spacing: 0.015em;
+  text-align: justify;
+  color: var(--ink);
+}
+
+.prose p {
+  margin: 0 0 0.35em;
+  text-indent: 2em;
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+  margin: 2.5em 0 1em;
+  font-weight: 500;
+  font-size: 1.15em;
+  letter-spacing: 0.06em;
+  text-indent: 0;
+  text-align: left;
+}
+
+.prose blockquote {
+  margin: 1.75em 0;
+  padding-left: 1.25em;
+  border-left: 2px solid var(--rule);
+  color: var(--ink-soft);
+}
+
+.prose blockquote p {
+  text-indent: 0;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.5em;
+}
+
+.prose li {
+  margin: 0.4em 0;
+}
+
+.prose hr {
+  width: 5rem;
+  margin: 3em auto;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.prose em {
+  font-style: normal;
+  border-bottom: 1px dotted var(--ink-faint);
+}
+
+.prose strong {
+  font-weight: 600;
+  color: var(--seal);
+}
+
+.prose a {
+  border-bottom: 1px solid var(--seal);
+}
+
+.prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.novel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 4rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+
+.wordcount {
+  margin: 0;
+  color: var(--ink-faint);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 动效 ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.read .novel {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+  animation-delay: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- 窄屏 ---------- */
+
+@media (max-width: 34rem) {
+  body {
+    font-size: 16px;
+  }
+
+  .entry {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .entry::before {
+    left: -0.6rem;
+  }
+
+  .entry-words {
+    margin-left: 0;
+  }
+
+  .prose {
+    text-align: left;
+  }
+}
